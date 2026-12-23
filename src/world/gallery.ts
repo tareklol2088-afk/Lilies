@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { content, type Photo } from "../content.config";
-import { makeHeroCardTexture } from "../core/textures";
 import { GalleryLights, HALL, hangPhoto, setDoor, setSignText } from "../vendor/museum-animations.js";
 
 export type FrameRef = {
@@ -111,48 +110,6 @@ export function buildGallery(scene: THREE.Scene): Gallery {
       ),
     );
 
-    // ---- the countdown card: a wide screen over the doorway, the first thing
-    // a visitor faces on walking in. Sized to the far wall, clear of his door
-    // frame (top 2.95 m) and his sign board (top 3.67 m).
-    if (content.heroCard.text.length > 0) {
-      const cardW = 9.6;
-      const cardH = 1.05;
-      const cardY = 4.32;
-      const cardZ = length - 0.06;
-      const card = new THREE.Group();
-      card.position.set(0, cardY, cardZ);
-      card.rotation.y = Math.PI;
-
-      const tex = makeHeroCardTexture(content.heroCard.text, 2048, Math.round((2048 * cardH) / cardW), content.heroCard.dateText);
-      const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), mat);
-      face.position.z = 0.02;
-      card.add(face);
-
-      const goldMat = new THREE.MeshStandardMaterial({ color: "#c6963f", roughness: 0.38, metalness: 0.55 });
-      const bar = (w: number, h: number, x: number, y: number) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.07), goldMat);
-        m.position.set(x, y, 0);
-        card.add(m);
-        disposables.push(m.geometry, goldMat);
-      };
-      bar(cardW + 0.16, 0.09, 0, cardH / 2 + 0.05);
-      bar(cardW + 0.16, 0.09, 0, -cardH / 2 - 0.05);
-      bar(0.09, cardH + 0.1, -cardW / 2 - 0.05, 0);
-      bar(0.09, cardH + 0.1, cardW / 2 + 0.05, 0);
-      group.add(card);
-      disposables.push(tex, mat, face.geometry);
-
-      frames.push({
-        id: "hero-card",
-        photo: null,
-        center: new THREE.Vector3(0, cardY, cardZ),
-        normal: new THREE.Vector3(0, 0, -1),
-        width: cardW,
-        height: cardH,
-        hit: face,
-      });
-    }
   })();
 
   return {

@@ -79,6 +79,22 @@
   }
   #enter:hover, #enter:focus-visible { background: rgba(184, 134, 47, 0.12); border-color: var(--gold); outline: none; }
   #start .sub { font-family: var(--serif); font-size: 15px; color: rgba(247, 237, 230, 0.5); }
+  /* the landing card: his line on a large black, gold-bordered screen */
+  #start .hero-card {
+    width: min(90vw, 980px);
+    aspect-ratio: 2048 / 640;
+    display: flex; align-items: center; justify-content: center;
+    background: #0b0709;
+    border: 2px solid rgba(184, 134, 47, 0.55);
+    border-radius: 4px;
+    box-shadow: 0 0 0 6px rgba(11, 7, 9, 0.9), 0 18px 60px rgba(0, 0, 0, 0.55);
+    color: var(--gold-lite);
+    font-family: var(--serif);
+    font-size: clamp(28px, 6.2vw, 78px);
+    line-height: 1.25;
+    padding: 4vh 6vw;
+    text-align: center;
+  }
 
   /* ---------- password gate ---------- */
   #gate { background: radial-gradient(120% 90% at 50% 42%, #2a1424 0%, #1a0e16 62%); }
@@ -219,8 +235,7 @@
 
 <div id="start" class="layer fade hidden">
   <div class="inner">
-    <div class="monogram">M &#9825; U</div>
-    <div class="sub" id="start-sub">متحفنا</div>
+    <div class="hero-card" id="start-card">فاضل أيام قليلة</div>
     <button id="enter" type="button" aria-label="دخول المتحف">دخول</button>
   </div>
 </div>
