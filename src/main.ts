@@ -9,6 +9,7 @@ import { FollowCamera } from "./camera/follow";
 import { hud, showLetter, hideLetter } from "./ui/hud";
 import { Machine, requestedState, type State } from "./state";
 import { createStandIn, type Figure } from "./actors/standin";
+import { loadCharacter, poseIdle, updateCharacter, type Character } from "./actors/vrm";
 
 const CAPTION_RANGE = 3.2;
 const ROOM_FADE_MS = 350;
@@ -96,18 +97,49 @@ const machine = new Machine();
 /* -------------------------------------------------------------- dev figures */
 const figures: Figure[] = [];
 let avatar: Figure | null = null;
-if (content.actors.him.model === "") {
+let him: Character | null = null;
+let her: Character | null = null;
+let cameraFrozen = false;
+
+/** The two of them. His own VRoid characters, scaled to the same 1.74 m. */
+async function loadActors(): Promise<void> {
+  const [h, s] = await Promise.all([
+    loadCharacter("./models/him.vrm"),
+    loadCharacter("./models/her.vrm"),
+  ]);
+  him = h;
+  her = s;
+  him.setHeight(content.actors.him.height);
+  her.setHeight(content.actors.her.height);
+  const boxH = new THREE.Box3().setFromObject(him.root).getSize(new THREE.Vector3());
+  const boxS = new THREE.Box3().setFromObject(her.root).getSize(new THREE.Vector3());
+  console.log("[actors] measured", JSON.stringify({
+    himRaw: +him.height.toFixed(3), herRaw: +her.height.toFixed(3),
+    himNow: +boxH.y.toFixed(3), herNow: +boxS.y.toFixed(3),
+    himScale: +him.vrm.scene.scale.x.toFixed(3), herScale: +her.vrm.scene.scale.x.toFixed(3),
+  }));
+  scene.add(him.root, her.root);
+  // she waits in the hall, looking at the big picture
+  her.root.position.set(1.1, 0, 29.2);
+  her.root.rotation.y = -Math.PI / 2;
+  him.root.position.set(player.position.x, 0, player.position.z);
+  him.root.rotation.y = player.yaw;
+  poseIdle(him);
+  poseIdle(her);
+}
+
+const actorsReady = loadActors().catch((err) => {
+  console.error("[actors] failed to load", err);
   if (import.meta.env.DEV) {
     avatar = createStandIn(content.actors.him.height, "#F7F4EF", "#141216");
     scene.add(avatar.group);
     figures.push(avatar);
   } else {
-    // Never ship stand-ins: a production build without real models refuses to run.
     document.body.innerHTML =
-      '<div style="position:fixed;inset:0;display:grid;place-items:center;background:#1A0E16;color:#F7EDE6;font:16px Georgia,serif;text-align:center;padding:24px">The museum is not finished yet.</div>';
+      '<div style="position:fixed;inset:0;display:grid;place-items:center;background:#1A0E16;color:#F7EDE6;font:16px Amiri,serif;text-align:center;padding:24px">المتحف لسه مش جاهز.</div>';
     throw new Error("No character model configured: refusing to run in production.");
   }
-}
+});
 
 /* ------------------------------------------------------------------ overlays */
 const fade = document.createElement("div");
@@ -242,6 +274,12 @@ function tick(dt: number): void {
     avatar.group.position.set(player.position.x, 0, player.position.z);
     avatar.group.rotation.y = player.yaw;
   }
+  if (him) {
+    him.root.position.set(player.position.x, 0, player.position.z);
+    him.root.rotation.y = player.yaw;
+    updateCharacter(him, dt);
+  }
+  if (her) updateCharacter(her, dt);
   figures.forEach((f) => {
     f.setWalk(player.speed);
     f.update(dt);
@@ -257,7 +295,7 @@ function tick(dt: number): void {
     z0: 0.5,
     z1: gallery.length + 15,
   });
-  follow.update(dt, player.position);
+  if (!cameraFrozen) follow.update(dt, player.position);
 }
 
 function frame(): void {
@@ -361,6 +399,7 @@ if (import.meta.env.DEV) {
     __teleport?: (x: number, z: number) => void;
     __sim?: (seconds: number) => void;
     __look?: (yaw: number) => void;
+    __photo?: () => void;
   };
   dev.__teleport = (x: number, z: number) => {
     player.teleport(x, z, player.yaw);
@@ -370,6 +409,25 @@ if (import.meta.env.DEV) {
     const step = 1 / 60;
     for (let t = 0; t < seconds; t += step) tick(step);
     renderer.render(scene, camera);
+  };
+  dev.__photo = () => {
+    void actorsReady.then(() => {
+      if (!him || !her) return;
+      cameraFrozen = true;
+      him.root.position.set(-0.44, 0, 8);
+      him.root.rotation.y = Math.PI;
+      her.root.position.set(0.44, 0, 8);
+      her.root.rotation.y = Math.PI;
+      // portrait fill: only used by the dev portrait hook, never in the museum
+      const key = new THREE.DirectionalLight("#FFF1DC", 2.2);
+      key.position.set(-1.6, 2.6, 5.4);
+      const fill = new THREE.DirectionalLight("#FFE9D2", 1.1);
+      fill.position.set(1.8, 1.8, 5.2);
+      scene.add(key, fill);
+      camera.position.set(0, 1.42, 4.5);
+      camera.lookAt(0, 1.08, 8);
+      renderer.render(scene, camera);
+    });
   };
   dev.__look = (yaw: number) => {
     follow.yaw = yaw;
