@@ -43,7 +43,8 @@ const gallery = buildGallery(scene);
 scene.add(gallery.group);
 hud.setProgress(38);
 
-const room = buildForeverRoom(gallery.length);
+// the second room starts just behind his doorway, as his note asks
+const room = buildForeverRoom(gallery.length + 0.3);
 scene.add(room.group);
 hud.setProgress(58);
 
@@ -113,8 +114,9 @@ machine.on((to) => {
     follow.snapTo(player.position, Math.PI);
   }
   if (to === "FOREVER_ROOM") {
-    player.teleport(0, gallery.length + 2.4, Math.PI);
-    follow.snapTo(player.position, Math.PI);
+    gallery.door(1);
+    player.teleport(0, gallery.length + 2.6, 0);
+    follow.snapTo(player.position, 0);
   }
   if (to === "QUESTION") hud.hideCaption();
   if (to === "LETTER") {
@@ -193,9 +195,10 @@ function updateCaption(): void {
 /* ---------------------------------------------------------------- room change */
 async function enterForeverRoom(): Promise<void> {
   machine.go("ROOM_TRANSITION");
+  gallery.door(1);
   await fadeTo(1, ROOM_FADE_MS);
-  player.teleport(0, gallery.length + 2.2, Math.PI);
-  follow.snapTo(player.position, Math.PI);
+  player.teleport(0, gallery.length + 2.6, 0);
+  follow.snapTo(player.position, 0);
   machine.go("FOREVER_ROOM");
   await fadeTo(0, ROOM_FADE_IN_MS);
 }
@@ -317,8 +320,9 @@ if (forced) {
   hud.hideLoading();
   machine.forceDev(forced);
   if (forced === "FOREVER_ROOM" || forced === "QUESTION" || forced === "LETTER") {
-    player.teleport(0, gallery.length + 2.4, Math.PI);
-    follow.snapTo(player.position, Math.PI);
+    gallery.door(1);
+    player.teleport(0, gallery.length + 2.6, 0);
+    follow.snapTo(player.position, 0);
   }
   requestAnimationFrame(frame);
 } else {
@@ -346,6 +350,8 @@ if (import.meta.env.DEV) {
     __hall?: () => void;
     __gift?: () => void;
     __close?: () => void;
+    __question?: (step?: number) => void;
+    __letter?: () => void;
   };
   dev.__teleport = (x: number, z: number) => {
     player.teleport(x, z, player.yaw);
@@ -387,6 +393,27 @@ if (import.meta.env.DEV) {
     if (her) her.place(0.34, 8, Math.PI);
     camera.position.set(0, 1.58, 6.7);
     camera.lookAt(0, 1.52, 8);
+    renderer.render(scene, camera);
+  };
+  dev.__question = (step = 0) => {
+    machine.forceDev("QUESTION" as State);
+    cameraFrozen = true;
+    gallery.door(1);
+    room.setQuestion(step);
+    player.teleport(0, gallery.length + 8, 0);
+    follow.snapTo(player.position, 0);
+    camera.position.set(0, 2.3, gallery.length + 6.4);
+    camera.lookAt(0, 2.3, gallery.length + 15.9);
+    if (him) him.place(1.1, gallery.length + 3.6, Math.PI);
+    if (her) her.place(-1.1, gallery.length + 3.6, Math.PI);
+    renderer.render(scene, camera);
+  };
+  dev.__letter = () => {
+    machine.forceDev("LETTER" as State);
+    showLetter(content.letter, () => {
+      hideLetter();
+      machine.go("FREE_ROAM");
+    });
     renderer.render(scene, camera);
   };
   dev.__gift = () => {

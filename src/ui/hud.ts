@@ -19,7 +19,7 @@ export const hud = {
    * The gate. A browser-side check: it keeps out a casual tap, nothing more.
    * Returns once the right password is entered.
    */
-  showGate(password: string, label: string, errorText: string): Promise<void> {
+  showGate(password: string | readonly string[], label: string, errorText: string): Promise<void> {
     const gate = el("gate");
     gate.classList.remove("hidden");
     el("gate-label").textContent = label;
@@ -39,9 +39,10 @@ export const hud = {
         .map((part) => String(Number(part)))
         .join("-");
 
+    const accepted = (Array.isArray(password) ? password : [password]).map(normalise);
     return new Promise((resolve) => {
       const attempt = () => {
-        if (normalise(input.value) === normalise(password)) {
+        if (accepted.includes(normalise(input.value))) {
           gate.classList.add("hidden");
           setTimeout(() => gate.remove(), 700);
           resolve();

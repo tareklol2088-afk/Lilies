@@ -23,6 +23,8 @@ export type Gallery = {
   doorway: { z: number; width: number; height: number };
   lights: GalleryLights;
   ready: Promise<void>;
+  /** 0 = shut, 1 = open. */
+  door(k: number): void;
   dispose(): void;
 };
 
@@ -39,12 +41,14 @@ export function buildGallery(scene: THREE.Scene): Gallery {
   const length = HALL.length as number;
   // created once the model is in the scene, because it reads the hall's light_XX nodes
   const state: { lights: GalleryLights | null } = { lights: null };
+  let hallRef: THREE.Object3D | null = null;
 
   const ready = (async () => {
     const gltf = await new GLTFLoader().loadAsync("./models/museum-hall.glb");
     const hall = gltf.scene;
     hall.name = "museum_hall";
     group.add(hall);
+    hallRef = hall;
     state.lights = new GalleryLights(scene, hall);
 
     // ---- floor: the hall's own floor stays, a mirror sits just under it
@@ -107,21 +111,43 @@ export function buildGallery(scene: THREE.Scene): Gallery {
       ),
     );
 
-    // ---- the countdown card, on the near wall behind the visitor
+    // ---- the countdown card: a wide screen over the doorway, the first thing
+    // a visitor faces on walking in. Sized to the far wall, clear of his door
+    // frame (top 2.95 m) and his sign board (top 3.67 m).
     if (content.heroCard.text.length > 0) {
-      const cardW = 2.6;
-      const cardH = cardW * (640 / 1024);
-      const tex = makeHeroCardTexture(content.heroCard.text);
-      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const cardW = 9.6;
+      const cardH = 1.05;
+      const cardY = 4.32;
+      const cardZ = length - 0.06;
+      const card = new THREE.Group();
+      card.position.set(0, cardY, cardZ);
+      card.rotation.y = Math.PI;
+
+      const tex = makeHeroCardTexture(content.heroCard.text, 2048, Math.round((2048 * cardH) / cardW), content.heroCard.dateText);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
       const face = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), mat);
-      face.position.set(0, 1.2 + cardH / 2, 0.06);
-      group.add(face);
+      face.position.z = 0.02;
+      card.add(face);
+
+      const goldMat = new THREE.MeshStandardMaterial({ color: "#c6963f", roughness: 0.38, metalness: 0.55 });
+      const bar = (w: number, h: number, x: number, y: number) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.07), goldMat);
+        m.position.set(x, y, 0);
+        card.add(m);
+        disposables.push(m.geometry, goldMat);
+      };
+      bar(cardW + 0.16, 0.09, 0, cardH / 2 + 0.05);
+      bar(cardW + 0.16, 0.09, 0, -cardH / 2 - 0.05);
+      bar(0.09, cardH + 0.1, -cardW / 2 - 0.05, 0);
+      bar(0.09, cardH + 0.1, cardW / 2 + 0.05, 0);
+      group.add(card);
       disposables.push(tex, mat, face.geometry);
+
       frames.push({
         id: "hero-card",
         photo: null,
-        center: face.position.clone(),
-        normal: new THREE.Vector3(0, 0, 1),
+        center: new THREE.Vector3(0, cardY, cardZ),
+        normal: new THREE.Vector3(0, 0, -1),
         width: cardW,
         height: cardH,
         hit: face,
@@ -134,6 +160,9 @@ export function buildGallery(scene: THREE.Scene): Gallery {
     frames,
     length,
     doorway: { z: length, width: HALL.doorWidth, height: HALL.doorHeight },
+    door(k: number) {
+      if (hallRef) setDoor(hallRef, k);
+    },
     get lights() {
       return state.lights as GalleryLights;
     },

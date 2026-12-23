@@ -6,6 +6,8 @@ export type ForeverRoom = {
   group: THREE.Group;
   /** Where the question screen sits, in world space. */
   screen: { center: THREE.Vector3; width: number; height: number; mesh: THREE.Mesh };
+  /** Paints one question step, with its two buttons, onto the screen. */
+  setQuestion(index: number): void;
   /** The envelope the player can tap after YES. */
   envelope: THREE.Mesh;
   bounds: { x: number; zMin: number; zMax: number; halfWidth: number };
@@ -207,6 +209,12 @@ export function buildForeverRoom(z0: number): ForeverRoom {
   disposables.push(black.geometry);
 
   const screenMat = new THREE.MeshBasicMaterial({ color: colors.questionScreen });
+  const screenCanvas = document.createElement("canvas");
+  screenCanvas.width = 1320;
+  screenCanvas.height = screenCanvas.width / 2.25;
+  const screenTex = new THREE.CanvasTexture(screenCanvas);
+  screenTex.colorSpace = THREE.SRGBColorSpace;
+  screenMat.map = screenTex;
   disposables.push(screenMat);
   const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), screenMat);
   screenMesh.position.set(0, screenY, ROOM_L - 0.06);
@@ -252,6 +260,48 @@ export function buildForeverRoom(z0: number): ForeverRoom {
 
   const flameBase = flames.instanceMatrix.array.slice() as Float32Array;
 
+  /** Paints one question step, its two buttons and the labels from the config. */
+  function paintQuestion(index: number): void {
+    const step = content.question.steps[Math.max(0, Math.min(index, content.question.steps.length - 1))];
+    const ctx = screenCanvas.getContext("2d")!;
+    const W = screenCanvas.width;
+    const H = screenCanvas.height;
+    ctx.fillStyle = colors.questionScreen;
+    ctx.fillRect(0, 0, W, H);
+    // his line, as written
+    ctx.fillStyle = colors.questionText;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = "rtl";
+    ctx.font = `600 ${Math.round(H * 0.17)}px Cairo, "Segoe UI", sans-serif`;
+    ctx.fillText(step.text, W / 2, H * 0.34);
+    // the two buttons, sized from his own step ratios
+    const btn = (label: string, cx: number, w: number, h: number, fill: string) => {
+      const x = cx - w / 2;
+      const y = H * 0.66 - h / 2;
+      const r = Math.min(18, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `600 ${Math.round(Math.min(h * 0.5, H * 0.1))}px Cairo, "Segoe UI", sans-serif`;
+      ctx.fillText(label, cx, H * 0.66);
+    };
+    const total = step.yesW + step.noW + 1.4;
+    const scale = Math.min(1, 11 / total);
+    btn(content.question.yesLabel, W * 0.5 - (step.noW * scale + 0.7 * scale) * 0.5 - (step.yesW * scale) * 0.5, step.yesW * scale, Math.max(H * 0.12, step.yesH * scale * 0.16), colors.yes);
+    btn(content.question.noLabel, W * 0.5 + (step.yesW * scale + 0.7 * scale) * 0.5 + (step.noW * scale) * 0.5, step.noW * scale, Math.max(H * 0.12, step.noH * scale * 0.16), colors.no);
+    screenTex.needsUpdate = true;
+  }
+  paintQuestion(0);
+
+
   return {
     group,
     screen: {
@@ -259,6 +309,9 @@ export function buildForeverRoom(z0: number): ForeverRoom {
       width: screenW,
       height: screenH,
       mesh: screenMesh,
+    },
+    setQuestion(index: number) {
+      paintQuestion(index);
     },
     envelope,
     bounds: { x: 0, zMin: z0 + 0.6, zMax: z0 + ROOM_L - 0.9, halfWidth: ROOM_W / 2 - 0.8 },

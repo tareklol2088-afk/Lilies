@@ -108,6 +108,8 @@ export const content = {
    */
   heroCard: {
     text: "فاضل أيام قليلة",
+    /** Shown under his line, exactly as he writes it. */
+    dateText: "1/1/2026",
     /** ISO date the card counts down to. Empty means no live counter. */
     countTo: "",
     /** Shown after the count reaches zero, when countTo is set. */
@@ -182,7 +184,7 @@ export const content = {
    * The gate in front of everything. Empty means the site opens on the button.
    * A browser-side check only keeps out a casual tap; it is not real protection.
    */
-  password: "2026/1/1",
+  password: ["2026/1/1", "1/1/2026"],
   /** Shown above the password field. */
   passwordLabel: "اكتبي التاريخ",
   passwordError: "مش ده، جرّبي تاني.",

@@ -80,9 +80,7 @@ export function makeMarbleTexture(base: string): THREE.CanvasTexture {
 }
 
 /** The black hero card. Type, not an image, so it stays crisp at any size. */
-export function makeHeroCardTexture(text: string): THREE.CanvasTexture {
-  const w = 1024;
-  const h = 640;
+export function makeHeroCardTexture(text: string, w = 1024, h = 640, dateText = ""): THREE.CanvasTexture {
   const { c, ctx } = canvas(w, h);
   ctx.fillStyle = "#0B0709";
   ctx.fillRect(0, 0, w, h);
@@ -95,9 +93,19 @@ export function makeHeroCardTexture(text: string): THREE.CanvasTexture {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = colors.goldHighlight;
-  const size = Math.min(104, Math.floor((w - 120) / Math.max(4, text.length) * 1.55));
+  const size = Math.min(Math.round(h * 0.62), Math.floor((w - 120) / Math.max(4, text.length) * 1.55));
   ctx.font = `400 ${size}px Amiri, Georgia, serif`;
-  ctx.fillText(text, w / 2, h / 2);
+  ctx.fillText(text, w / 2, dateText ? h * 0.40 : h / 2);
+  if (dateText) {
+    // the date, written the way he writes it, no arithmetic anywhere, and
+    // forced left to right inside an LTR isolate so RTL cannot flip it
+    const dsize = Math.round(size * 0.52);
+    ctx.direction = "ltr";
+    ctx.fillStyle = "rgba(249,231,192,0.82)";
+    ctx.font = `400 ${dsize}px Cairo, Amiri, Georgia, serif`;
+    ctx.fillText("\u2066" + dateText + "\u2069", w / 2, h * 0.76);
+    ctx.direction = "rtl";
+  }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
