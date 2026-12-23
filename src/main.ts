@@ -172,8 +172,9 @@ function updateCaption(): void {
   camera.getWorldDirection(camDir);
 
   for (const frame of gallery.frames) {
+    // distance is the character's, facing is the camera's, as the brief describes
+    const dist = frame.center.distanceTo(new THREE.Vector3(player.position.x, frame.center.y, player.position.z));
     const toFrame = frame.center.clone().sub(camera.position);
-    const dist = toFrame.length();
     if (dist > CAPTION_RANGE) continue;
     const facing = toFrame.normalize().dot(camDir);
     if (facing < 0.55) continue;
@@ -184,7 +185,7 @@ function updateCaption(): void {
     }
   }
 
-  if (best && best.photo) {
+  if (best && best.photo && best.photo.caption.trim().length > 0) {
     if (captionFrame !== best) {
       captionFrame = best;
       hud.showCaption(best.photo.title, best.photo.caption);

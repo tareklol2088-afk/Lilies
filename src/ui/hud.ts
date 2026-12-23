@@ -75,7 +75,9 @@ export const hud = {
 
   showCaption(title: string, caption: string): void {
     const box = el("caption");
-    el("caption-title").textContent = title;
+    const titleEl = el("caption-title");
+    titleEl.textContent = title;
+    titleEl.style.display = title ? "" : "none";
     el("caption-text").textContent = caption;
     box.classList.remove("out");
     box.style.opacity = "1";

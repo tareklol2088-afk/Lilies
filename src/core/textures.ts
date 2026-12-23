@@ -78,3 +78,29 @@ export function makeMarbleTexture(base: string): THREE.CanvasTexture {
   tex.anisotropy = 8;
   return tex;
 }
+
+/** The black hero card. Type, not an image, so it stays crisp at any size. */
+export function makeHeroCardTexture(text: string): THREE.CanvasTexture {
+  const w = 1024;
+  const h = 640;
+  const { c, ctx } = canvas(w, h);
+  ctx.fillStyle = "#0B0709";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = "rgba(184,134,47,0.55)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = colors.goldHighlight;
+  const size = Math.min(104, Math.floor((w - 120) / Math.max(4, text.length) * 1.55));
+  ctx.font = `400 ${size}px Amiri, Georgia, serif`;
+  ctx.fillText(text, w / 2, h / 2);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}

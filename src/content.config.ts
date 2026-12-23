@@ -16,10 +16,12 @@ export type Photo = {
   /** Intrinsic size of the original, used to keep its own aspect ratio. */
   width: number;
   height: number;
-  /** Small italic line above the sentence. */
+  /** Small italic line above the sentence. Empty means no line is drawn. */
   title: string;
-  /** The sentence under the title. */
+  /** His own words, verbatim. Empty means no caption box appears at all. */
   caption: string;
+  /** Relative hang size, 1 = normal. Used to hang a small piece small. */
+  scale?: number;
   /** The one big photo at the end of the hall, in front of the bouquet scene. */
   hero?: boolean;
 };
@@ -62,7 +64,7 @@ export const hall = {
   /** Metres. 1 unit = 1 m. */
   width: 11,
   height: 5,
-  bay: 5.5,
+  bay: 4.6,
   endRun: 4,
   columnSize: 0.45,
   skirting: 0.18,
@@ -82,7 +84,24 @@ export const content = {
    * Empty until his photos arrive: the hall then shows empty frames, which is
    * the greybox, and never ships.
    */
-  photos: [] as Photo[],
+  photos: [
+    { id: "p01", src: "photos/p01-native.webp", srcSmall: "photos/p01-1024.webp", blur: "photos/p01-blur.webp", width: 720, height: 1280, title: "", caption: "دي صورة وأنتِ مبسوطه فيها بإنجاز أختك" },
+    { id: "p02", src: "photos/p02-native.webp", srcSmall: "photos/p02-1024.webp", blur: "photos/p02-blur.webp", width: 828, height: 1108, title: "", caption: "الضحكة دي بجد حبيتها اوي اوي" },
+    { id: "p03", src: "photos/p03-native.webp", srcSmall: "photos/p03-1024.webp", blur: "photos/p03-blur.webp", width: 960, height: 1280, title: "",
+      caption: "فرحتك بالكليه دي بالنسبالي كانت حققت كل حاجه حلوه كنت عايزها" },
+    { id: "p04", src: "photos/p04-native.webp", srcSmall: "photos/p04-1024.webp", blur: "photos/p04-blur.webp", width: 720, height: 1280, title: "", scale: 1.12,
+      caption: "الصورة دي بحبها اوي بجد" },
+    { id: "p05", src: "photos/p05-native.webp", srcSmall: "photos/p05-1024.webp", blur: "photos/p05-blur.webp", width: 720, height: 1152, title: "", caption: "عيونك بجد مدوباني" },
+    { id: "p06", src: "photos/p06-native.webp", srcSmall: "photos/p06-1024.webp", blur: "photos/p06-blur.webp", width: 1280, height: 960, title: "", caption: "هه مقدرتش امسك نفسي" },
+    { id: "p07", src: "photos/p07-native.webp", srcSmall: "photos/p07-1024.webp", blur: "photos/p07-blur.webp", width: 960, height: 1280, title: "", caption: "" },
+    { id: "p08", src: "photos/p08-native.webp", srcSmall: "photos/p08-1024.webp", blur: "photos/p08-blur.webp", width: 960, height: 1280, title: "", caption: "" },
+    // her as a child, a photograph of a screen: hung small, and the quality is the point
+    { id: "p09", src: "photos/p09-native.webp", srcSmall: "photos/p09-1024.webp", blur: "photos/p09-blur.webp", width: 1280, height: 639, title: "",
+      caption: "شكلك وانتي صغيره بجد تحفه اوي", scale: 0.62 },
+    { id: "p10", src: "photos/p10-native.webp", srcSmall: "photos/p10-1024.webp", blur: "photos/p10-blur.webp", width: 1108, height: 828, title: "", caption: "" },
+    { id: "p11", src: "photos/p11-native.webp", srcSmall: "photos/p11-1024.webp", blur: "photos/p11-blur.webp", width: 1280, height: 720, title: "", caption: "" },
+    { id: "p12", src: "photos/p12-native.webp", srcSmall: "photos/p12-1024.webp", blur: "photos/p12-blur.webp", width: 960, height: 1280, title: "", caption: "" },
+  ] as Photo[],
 
   /**
    * The black card in the hero frame, in front of the bouquet scene. Drawn as
@@ -129,14 +148,20 @@ export const content = {
   /** The letter. His own words replace this if he sends them. */
   letter: {
     kicker: "قطعة صغيرة من الأبد",
-    title: "لأغلى واحدة عندي.",
+    title: "ليكي إنتي",
     salutation: "حبيبتي،",
-    /** The body arrives from him, in Arabic. Empty until then: nothing renders. */
-    paragraphs: [] as string[],
-    /** The line above the signature, e.g. "دائمًا لكِ". Empty draws no line. */
+    paragraphs: [
+      "أنا بحبك. وكل يوم بيعدي بتأكد من ده أكتر.",
+      "عمرنا ما هنسيب بعض تاني. اللي فات علّمني إن مكاني جنبك، ومش هسيبه.",
+      "هنفضل سوا، في الحلو وفي الصعب، ومهما المسافة كانت بينا.",
+      "ومستني اليوم اللي هنتقابل فيه. اليوم اللي أشوفك فيه قدامي بجد، مش في صورة.",
+      "لحد ما ييجي اليوم ده، المكان ده بتاعنا. كل ما أوحشك، ادخلي وهتلاقيني مستنيكي.",
+      "بحبك.",
+    ] as string[],
+    /** The line above the signature. Empty draws no line. */
     signatureLead: "",
-    /** His signature. Empty means no signature line is drawn. */
-    signature: "",
+    /** His name, at the end. */
+    signature: "طارق",
     backLabel: "ارجعي لمتحفنا",
   },
 

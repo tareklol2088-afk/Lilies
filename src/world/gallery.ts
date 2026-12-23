@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colors, hall, content, type Photo } from "../content.config";
-import { makeSignTexture, makeMarbleTexture } from "../core/textures";
+import { makeSignTexture, makeMarbleTexture, makeHeroCardTexture } from "../core/textures";
 
 export type FrameRef = {
   id: string;
@@ -22,10 +22,9 @@ export type Gallery = {
   dispose(): void;
 };
 
-const FRAME_WIDTHS = [1.8, 2.0, 1.7, 1.9, 1.6, 2.0, 1.8, 1.7, 1.9, 1.6, 2.0, 1.8];
 const GOLD = 0.07;
 const GOLD_DEPTH = 0.08;
-const MAT_MARGIN = 0.16;
+const MAT_MARGIN = 0.1;
 const FRAME_BOTTOM = 1.35;
 
 function box(w: number, h: number, d: number, x: number, y: number, z: number) {
@@ -41,7 +40,8 @@ export function buildGallery(devFrameCount = 8): Gallery {
   const slots: Array<Photo | null> = content.photos.length
     ? content.photos.slice()
     : Array.from({ length: devFrameCount }, () => null);
-  const bays = Math.max(2, Math.ceil(slots.length / 2));
+  const hasCard = content.heroCard.text.length > 0;
+  const bays = Math.max(2, Math.ceil((slots.length + (hasCard ? 1 : 0)) / 2));
   const length = bays * hall.bay + hall.endRun * 2;
 
   const wallMat = new THREE.MeshStandardMaterial({ color: colors.wallSide, roughness: 0.94, metalness: 0 });
@@ -183,9 +183,12 @@ export function buildGallery(devFrameCount = 8): Gallery {
     const bay = Math.floor(index / 2);
     const onLeft = index % 2 === 0;
     const isHero = photo?.hero === true;
-    const width = isHero ? 2.6 : FRAME_WIDTHS[index % FRAME_WIDTHS.length];
+    // Hang sizes: portrait pieces are limited by height, landscape by width, so
+    // a phone photo never becomes a three-metre tower.
     const aspect = photo ? photo.height / photo.width : 1.25;
-    const height = width * aspect;
+    const scale = photo?.scale ?? 1;
+    const width = (isHero ? 2.6 : aspect >= 1 ? Math.min(1.8, 2.15 / aspect) : 1.95) * scale;
+    const height = (isHero ? 2.6 * aspect : aspect >= 1 ? 2.15 : 1.95 * aspect) * scale;
     const z = hall.endRun + bay * hall.bay + hall.bay / 2;
 
     const fg = new THREE.Group();
@@ -211,7 +214,18 @@ export function buildGallery(devFrameCount = 8): Gallery {
 
     const innerW = width - MAT_MARGIN * 2;
     const innerH = height - MAT_MARGIN * 2;
-    const inner = new THREE.Mesh(new THREE.PlaneGeometry(innerW, innerH), photo ? photoMat : matMat);
+    let innerMat: THREE.Material = matMat;
+    if (photo) {
+      const loader = new THREE.TextureLoader();
+      const tex = loader.load(photo.srcSmall);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      disposables.push(tex);
+      const m = new THREE.MeshBasicMaterial({ map: tex });
+      disposables.push(m);
+      innerMat = m;
+    }
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(innerW, innerH), innerMat);
     inner.position.z = 0.005;
     inner.name = `photo-${index}`;
     fg.add(inner);
@@ -231,6 +245,47 @@ export function buildGallery(devFrameCount = 8): Gallery {
       hit: inner,
     });
   });
+
+  // ---- the hero card: black, Arabic type, its own frame beside the doorway
+  if (hasCard) {
+    const cardW = 2.6;
+    const cardH = cardW * (640 / 1024);
+    const cardZ = hall.endRun + (bays - 1) * hall.bay + hall.bay / 2;
+    const cardGroup = new THREE.Group();
+    const cg = [
+      box(cardW + GOLD * 2, GOLD, GOLD_DEPTH, 0, cardH / 2 + GOLD / 2, 0),
+      box(cardW + GOLD * 2, GOLD, GOLD_DEPTH, 0, -cardH / 2 - GOLD / 2, 0),
+      box(GOLD, cardH + GOLD * 2, GOLD_DEPTH, -cardW / 2 - GOLD / 2, 0, 0),
+      box(GOLD, cardH + GOLD * 2, GOLD_DEPTH, cardW / 2 + GOLD / 2, 0, 0),
+    ];
+    const cardFrame = new THREE.Mesh(mergeGeometries(cg), goldMat);
+    cardGroup.add(cardFrame);
+    disposables.push(cardFrame.geometry);
+    cg.forEach((g) => g.dispose());
+
+    const cardTex = makeHeroCardTexture(content.heroCard.text);
+    disposables.push(cardTex);
+    const cardMat = new THREE.MeshBasicMaterial({ map: cardTex });
+    disposables.push(cardMat);
+    const cardFace = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), cardMat);
+    cardFace.position.z = 0.01;
+    cardGroup.add(cardFace);
+    disposables.push(cardFace.geometry);
+
+    cardGroup.position.set(hall.width / 2 - 0.06, FRAME_BOTTOM + cardH / 2, cardZ);
+    cardGroup.rotation.y = -Math.PI / 2;
+    group.add(cardGroup);
+
+    frames.push({
+      id: "hero-card",
+      photo: null,
+      center: new THREE.Vector3(cardGroup.position.x, cardGroup.position.y, cardGroup.position.z),
+      normal: new THREE.Vector3(-1, 0, 0),
+      width: cardW,
+      height: cardH,
+      hit: cardFace,
+    });
+  }
 
   return {
     group,
