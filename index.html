@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
@@ -10,20 +10,36 @@
 <meta property="og:description" content="Someone made something for you." />
 <meta property="og:type" content="website" />
 <style>
+  @font-face {
+    font-family: "Amiri";
+    src: url("fonts/Amiri-Regular.ttf") format("truetype");
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Amiri";
+    src: url("fonts/Amiri-Italic.ttf") format("truetype");
+    font-weight: 400; font-style: italic; font-display: swap;
+  }
+  @font-face {
+    font-family: "Cairo";
+    src: url("fonts/Cairo-slnt-wght.ttf") format("truetype");
+    font-weight: 200 900; font-style: normal; font-display: swap;
+  }
   :root {
     --ink: #f7ede6;
     --bg: #1a0e16;
     --gold: #b8862f;
     --gold-lite: #f9e7c0;
     --caption-bg: rgba(36, 23, 34, 0.9);
-    --serif: Georgia, "Gelasio", "Times New Roman", serif;
+    --serif: "Amiri", Georgia, "Times New Roman", serif;
+    --sans: "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: var(--serif);
+    font-family: var(--sans);
     overflow: hidden;
     overscroll-behavior: none;
     -webkit-user-select: none;
@@ -46,7 +62,7 @@
     display: grid; place-items: center;
     font-size: 15px; letter-spacing: 0.14em; color: var(--gold-lite);
   }
-  #loading h1 { font-size: 20px; font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(247, 237, 230, 0.86); }
+  #loading h1 { font-family: var(--serif); font-size: 22px; font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(247, 237, 230, 0.86); }
   .bar { width: 190px; height: 1px; background: rgba(247, 237, 230, 0.14); overflow: hidden; }
   .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-lite)); transition: width 180ms linear; }
   #loading .pct { font-size: 11px; letter-spacing: 0.22em; color: rgba(247, 237, 230, 0.45); }
@@ -57,12 +73,30 @@
   #enter {
     appearance: none; background: transparent; color: var(--gold-lite);
     border: 1px solid rgba(184, 134, 47, 0.65); border-radius: 999px;
-    padding: 14px 34px; font-family: var(--serif); font-size: 13px;
-    letter-spacing: 0.34em; text-transform: uppercase; cursor: pointer;
+    padding: 13px 38px; font-family: var(--sans); font-size: 15px;
+    font-weight: 500; cursor: pointer;
     transition: background 220ms ease, border-color 220ms ease;
   }
   #enter:hover, #enter:focus-visible { background: rgba(184, 134, 47, 0.12); border-color: var(--gold); outline: none; }
-  #start .sub { font-size: 12px; letter-spacing: 0.2em; color: rgba(247, 237, 230, 0.4); text-transform: uppercase; }
+  #start .sub { font-family: var(--serif); font-size: 15px; color: rgba(247, 237, 230, 0.5); }
+
+  /* ---------- password gate ---------- */
+  #gate { background: radial-gradient(120% 90% at 50% 42%, #2a1424 0%, #1a0e16 62%); }
+  #gate .inner { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(86vw, 340px); }
+  #gate .label { font-family: var(--serif); font-size: 16px; color: rgba(247, 237, 230, 0.72); }
+  #gate input {
+    width: 100%; padding: 12px 14px; text-align: center; direction: ltr;
+    background: rgba(247, 237, 230, 0.06); border: 1px solid rgba(184, 134, 47, 0.4);
+    border-radius: 10px; color: var(--ink); font-family: var(--sans); font-size: 17px;
+    letter-spacing: 0.14em; outline: none;
+  }
+  #gate input:focus { border-color: rgba(184, 134, 47, 0.8); }
+  #gate button {
+    appearance: none; width: 100%; padding: 12px; border-radius: 10px; cursor: pointer;
+    background: rgba(184, 134, 47, 0.16); border: 1px solid rgba(184, 134, 47, 0.55);
+    color: var(--gold-lite); font-family: var(--sans); font-size: 15px; font-weight: 500;
+  }
+  #gate .err { min-height: 20px; font-family: var(--sans); font-size: 13px; color: #e58b96; }
 
   /* ---------- caption ---------- */
   #caption {
@@ -111,17 +145,27 @@
 <div id="loading" class="layer fade">
   <div class="inner">
     <div class="monogram">M &#9825; U</div>
-    <h1>The Museum of Us</h1>
+    <h1 id="loading-title">متحفنا</h1>
     <div class="bar"><i id="bar-fill"></i></div>
     <div class="pct" id="pct">0%</div>
+  </div>
+</div>
+
+<div id="gate" class="layer fade hidden">
+  <div class="inner">
+    <div class="monogram">M &#9825; U</div>
+    <p class="label" id="gate-label">اكتبي التاريخ</p>
+    <input id="gate-input" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Password" />
+    <button id="gate-go" type="button">دخول</button>
+    <p class="err" id="gate-error" role="alert"></p>
   </div>
 </div>
 
 <div id="start" class="layer fade hidden">
   <div class="inner">
     <div class="monogram">M &#9825; U</div>
-    <div class="sub">The Museum of Us</div>
-    <button id="enter" type="button" aria-label="Enter the museum">Enter</button>
+    <div class="sub" id="start-sub">متحفنا</div>
+    <button id="enter" type="button" aria-label="دخول المتحف">دخول</button>
   </div>
 </div>
 
@@ -131,8 +175,8 @@
 </div>
 
 <div id="hint" role="status">
-  <span>Turn your phone sideways for the full view.</span>
-  <button id="hint-close" type="button" aria-label="Dismiss hint">Got it</button>
+  <span>لفّي الموبايل بالعرض تبقى أحلى.</span>
+  <button id="hint-close" type="button" aria-label="إخفاء">تمام</button>
 </div>
 
 <div id="stick" aria-hidden="true"><i></i></div>

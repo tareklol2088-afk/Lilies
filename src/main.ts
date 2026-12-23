@@ -304,12 +304,20 @@ function start(): void {
   hud.setProgress(100);
   machine.go("START");
   hud.hideLoading();
-  hud.showStart(() => {
+  const reveal = () => {
+    hud.showStart(() => {
     hud.hideStart();
     machine.go("EXPLORE_SOLO");
-    if (input.isTouch && innerHeight > innerWidth) hud.showRotateHint();
-    requestAnimationFrame(frame);
-  });
+      if (input.isTouch && innerHeight > innerWidth) hud.showRotateHint();
+      requestAnimationFrame(frame);
+    });
+  };
+
+  if (content.password) {
+    void hud.showGate(content.password, content.passwordLabel, content.passwordError).then(reveal);
+  } else {
+    reveal();
+  }
 }
 
 const forced = requestedState();

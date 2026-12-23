@@ -15,6 +15,50 @@ export const hud = {
     setTimeout(() => loading.remove(), 700);
   },
 
+  /**
+   * The gate. A browser-side check: it keeps out a casual tap, nothing more.
+   * Returns once the right password is entered.
+   */
+  showGate(password: string, label: string, errorText: string): Promise<void> {
+    const gate = el("gate");
+    gate.classList.remove("hidden");
+    el("gate-label").textContent = label;
+    const input = el("gate-input") as HTMLInputElement;
+    const button = el("gate-go") as HTMLButtonElement;
+    const error = el("gate-error");
+
+    const normalise = (v: string) =>
+      v
+        .replace(/[\s\u0660-\u0669]/g, (c) => {
+          const code = c.charCodeAt(0);
+          return code >= 0x0660 && code <= 0x0669 ? String(code - 0x0660) : "";
+        })
+        .replace(/\//g, "-")
+        .split("-")
+        .filter(Boolean)
+        .map((part) => String(Number(part)))
+        .join("-");
+
+    return new Promise((resolve) => {
+      const attempt = () => {
+        if (normalise(input.value) === normalise(password)) {
+          gate.classList.add("hidden");
+          setTimeout(() => gate.remove(), 700);
+          resolve();
+        } else {
+          error.textContent = errorText;
+          input.value = "";
+          input.focus();
+        }
+      };
+      button.addEventListener("click", attempt);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") attempt();
+      });
+      input.focus();
+    });
+  },
+
   showStart(onEnter: () => void): void {
     const start = el("start");
     start.classList.remove("hidden");
