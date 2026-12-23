@@ -51,9 +51,9 @@ export function buildGallery(devFrameCount = 8): Gallery {
   const goldMat = new THREE.MeshStandardMaterial({ color: colors.gold, roughness: 0.34, metalness: 0.92 });
   const matMat = new THREE.MeshStandardMaterial({ color: "#EFE7DC", roughness: 0.95, metalness: 0 });
   const stripMat = new THREE.MeshBasicMaterial({ color: "#FFEFD0" });
-  const marble = makeMarbleTexture("#2A211C");
+  const marble = makeMarbleTexture("#3A2A21");
   marble.repeat.set(3, Math.max(1, Math.round(length / hall.width)));
-  const floorMat = new THREE.MeshStandardMaterial({ map: marble, roughness: 0.14, metalness: 0.42 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: marble, roughness: 0.11, metalness: 0.55 });
   disposables.push(wallMat, endMat, shadowMat, ceilMat, goldMat, matMat, stripMat, marble, floorMat);
 
   // ---- floor and ceiling
