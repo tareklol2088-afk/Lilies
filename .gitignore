@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+.DS_Store
+*.local
+.env
+.env.*
+# private: his photos are never committed; copy them in before building
+public/photos/
