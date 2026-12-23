@@ -48,7 +48,7 @@ scene.add(room.group);
 hud.setProgress(58);
 
 /* -------------------------------------------------------------------- lights */
-const hemi = new THREE.HemisphereLight("#FFF0DC", "#3A2028", 0.26);
+const hemi = new THREE.HemisphereLight("#FFF0DC", "#26221C", 0.3);
 scene.add(hemi);
 
 const key = new THREE.DirectionalLight("#FFF1DC", 0.45);
@@ -67,7 +67,7 @@ scene.add(key, key.target);
 const hallLights: THREE.PointLight[] = [];
 for (let i = 0; i < 5; i++) {
   const z = hall.endRun + (gallery.length - hall.endRun * 2) * ((i + 0.5) / 5);
-  const light = new THREE.PointLight("#FFE4C2", 7.5, 14, 2);
+  const light = new THREE.PointLight("#FFE4C2", 6.8, 13, 2);
   light.position.set(0, hall.height - 0.5, z);
   scene.add(light);
   hallLights.push(light);

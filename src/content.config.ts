@@ -97,7 +97,7 @@ export const content = {
     { id: "p08", src: "photos/p08-native.webp", srcSmall: "photos/p08-1024.webp", blur: "photos/p08-blur.webp", width: 960, height: 1280, title: "", caption: "" },
     // her as a child, a photograph of a screen: hung small, and the quality is the point
     { id: "p09", src: "photos/p09-native.webp", srcSmall: "photos/p09-1024.webp", blur: "photos/p09-blur.webp", width: 1280, height: 639, title: "",
-      caption: "شكلك وانتي صغيره بجد تحفه اوي", scale: 0.62 },
+      caption: "شكلك وانتي صغيره بجد تحفه اوي" },
     { id: "p10", src: "photos/p10-native.webp", srcSmall: "photos/p10-1024.webp", blur: "photos/p10-blur.webp", width: 1108, height: 828, title: "", caption: "الصورة دي بحبها اوي بجد" },
     { id: "p11", src: "photos/p11-native.webp", srcSmall: "photos/p11-1024.webp", blur: "photos/p11-blur.webp", width: 1280, height: 720, title: "", caption: "" },
     { id: "p12", src: "photos/p12-native.webp", srcSmall: "photos/p12-1024.webp", blur: "photos/p12-blur.webp", width: 960, height: 1280, title: "", caption: "" },
