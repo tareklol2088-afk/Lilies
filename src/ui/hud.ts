@@ -52,6 +52,24 @@ export const hud = {
           input.focus();
         }
       };
+      // digits only from a numeric keypad: put the separators in as he types,
+      // so 112026 becomes 1/1/2026. A typed slash or dash is left alone.
+      input.setAttribute("inputmode", "numeric");
+      input.setAttribute("autocomplete", "off");
+      input.addEventListener("input", () => {
+        const raw = input.value;
+        if (/[^0-9]/.test(raw)) return;
+        const d = raw.replace(/\D/g, "");
+        if (d.length < 6) {
+          input.value = d;
+          return;
+        }
+        const year = d.slice(-4);
+        const rest = d.slice(0, -4);
+        const day = rest.length <= 1 ? rest : rest.length === 2 ? rest.slice(0, 1) : rest.slice(0, 2);
+        const month = rest.length <= 1 ? "" : rest.length === 2 ? rest.slice(1) : rest.slice(2);
+        input.value = month ? `${day}/${month}/${year}` : `${day}/${year}`;
+      });
       button.addEventListener("click", attempt);
       input.addEventListener("keydown", (e) => {
         if (e.key === "Enter") attempt();
