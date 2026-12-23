@@ -37,7 +37,7 @@ const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 16
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.3;
+scene.environmentIntensity = 0.12;
 
 const gallery = buildGallery();
 scene.add(gallery.group);
@@ -48,10 +48,10 @@ scene.add(room.group);
 hud.setProgress(58);
 
 /* -------------------------------------------------------------------- lights */
-const hemi = new THREE.HemisphereLight("#FFF0DC", "#26221C", 0.3);
+const hemi = new THREE.HemisphereLight("#FFE8CC", "#0A0708", 0.05);
 scene.add(hemi);
 
-const key = new THREE.DirectionalLight("#FFF1DC", 0.45);
+const key = new THREE.DirectionalLight("#FFF1DC", 0.08);
 key.position.set(3, 9, gallery.length * 0.35);
 key.target.position.set(0, 0, gallery.length * 0.35);
 key.castShadow = true;
@@ -64,14 +64,14 @@ key.shadow.camera.far = 30;
 key.shadow.bias = -0.0012;
 scene.add(key, key.target);
 
-const doorwayGlow = new THREE.PointLight("#FFC98A", 9, 9, 2);
+const doorwayGlow = new THREE.PointLight("#FFC98A", 14, 11, 2);
 doorwayGlow.position.set(0, 1.5, gallery.length - 0.3);
 scene.add(doorwayGlow);
 
 const hallLights: THREE.PointLight[] = [];
 for (let i = 0; i < 5; i++) {
   const z = hall.endRun + (gallery.length - hall.endRun * 2) * ((i + 0.5) / 5);
-  const light = new THREE.PointLight("#FFE4C2", 6.8, 13, 2);
+  const light = new THREE.PointLight("#FFD9AE", 1.6, 9, 2);
   light.position.set(0, hall.height - 0.5, z);
   scene.add(light);
   hallLights.push(light);
