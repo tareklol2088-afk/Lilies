@@ -102,3 +102,35 @@ export const hud = {
     );
   },
 };
+
+export type LetterContent = {
+  kicker: string;
+  title: string;
+  salutation: string;
+  paragraphs: string[];
+  signature: string;
+  backLabel: string;
+};
+
+export function showLetter(letter: LetterContent, onBack: () => void): void {
+  const root = el("letter");
+  el("letter-kicker").textContent = letter.kicker;
+  el("letter-title").textContent = letter.title;
+  el("letter-salutation").textContent = letter.salutation;
+  const body = el("letter-paragraphs");
+  body.textContent = "";
+  letter.paragraphs.forEach((text) => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    body.appendChild(p);
+  });
+  el("letter-sign").textContent = letter.signature;
+  const back = el("letter-back") as HTMLButtonElement;
+  back.textContent = letter.backLabel;
+  back.addEventListener("click", onBack, { once: true });
+  root.classList.add("show");
+}
+
+export function hideLetter(): void {
+  el("letter").classList.remove("show");
+}

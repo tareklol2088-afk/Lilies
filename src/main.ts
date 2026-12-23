@@ -6,7 +6,7 @@ import { buildForeverRoom } from "./world/foreverRoom";
 import { Input } from "./controls/input";
 import { Player, type WalkRect } from "./controls/player";
 import { FollowCamera } from "./camera/follow";
-import { hud } from "./ui/hud";
+import { hud, showLetter, hideLetter } from "./ui/hud";
 import { Machine, requestedState, type State } from "./state";
 import { createStandIn, type Figure } from "./actors/standin";
 
@@ -63,6 +63,10 @@ key.shadow.camera.bottom = -20;
 key.shadow.camera.far = 30;
 key.shadow.bias = -0.0012;
 scene.add(key, key.target);
+
+const doorwayGlow = new THREE.PointLight("#FFC98A", 9, 9, 2);
+doorwayGlow.position.set(0, 1.5, gallery.length - 0.3);
+scene.add(doorwayGlow);
 
 const hallLights: THREE.PointLight[] = [];
 for (let i = 0; i < 5; i++) {
@@ -129,7 +133,14 @@ machine.on((to) => {
     player.teleport(0, gallery.length + 2.4, Math.PI);
     follow.snapTo(player.position, Math.PI);
   }
-  if (to === "LETTER" || to === "QUESTION") hud.hideCaption();
+  if (to === "QUESTION") hud.hideCaption();
+  if (to === "LETTER") {
+    hud.hideCaption();
+    showLetter(content.letter, () => {
+      hideLetter();
+      machine.go("FREE_ROAM");
+    });
+  }
 });
 
 hud.setProgress(88);
