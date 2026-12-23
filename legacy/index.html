@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lilies</title>
+<!-- Animation generated from halilcolak.dev's lily bouquet script -->
+<style>
+  @font-face{font-family:'Venota';src:url('venota-serif.ttf') format('truetype');font-display:swap;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#000;overflow:hidden;font-family:'Venota','Noto Naskh Arabic',serif}
+  .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.92) saturate(.98)}
+  .shade{position:fixed;inset:0;background:linear-gradient(to bottom, rgba(5,5,5,.65) 0%, rgba(5,5,5,0) 18%, rgba(5,5,5,0) 44%, rgba(5,5,5,.55) 66%, rgba(5,5,5,.94) 88%, #050505 100%)}
+  .mark{position:fixed;top:5.6vh;left:0;right:0;text-align:center;font-family:'Venota',serif;font-size:clamp(15px,3.4vw,26px);letter-spacing:.42em;color:rgba(255,255,255,.85);direction:ltr}
+  .wrap{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 8vw 13vh}
+  .msg{text-align:center;color:#fff;font-family:'Venota','Noto Naskh Arabic',serif}
+  .l1{font-size:clamp(30px,7.6vw,50px);line-height:1.45;font-weight:600;text-shadow:0 3px 22px rgba(0,0,0,.9)}
+  .l2{margin-top:2.4vh;font-size:clamp(17px,4.1vw,26px);line-height:1.9;font-weight:400;color:rgba(255,255,255,.9);text-shadow:0 3px 18px rgba(0,0,0,.9)}
+
+  #stage{position:fixed;inset:0;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+  body.unlocked #stage{opacity:1;pointer-events:auto}
+
+  #gate{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:20;transition:opacity .6s ease}
+  body.unlocked #gate{opacity:0;pointer-events:none}
+  .click{background:none;border:0;color:rgba(255,255,255,.72);font-family:'Venota',serif;font-size:clamp(15px,3.6vw,22px);letter-spacing:.32em;direction:ltr;cursor:pointer;padding:22px 26px;animation:breathe 3.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.55}50%{opacity:.95}}
+
+  .modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:0 8vw;background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+  body.show-modal .modal{display:flex}
+  .card{width:100%;max-width:380px;background:#0b0b0d;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:30px 24px 26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+  .card h2{font-size:clamp(18px,4.4vw,24px);font-weight:600;color:#fff;line-height:1.6}
+  .card p{margin-top:8px;font-size:clamp(13px,3.2vw,16px);color:rgba(255,255,255,.55);line-height:1.8}
+  .card input{width:100%;margin-top:20px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#131316;color:#fff;font-family:'Venota',serif;font-size:clamp(16px,4.2vw,20px);letter-spacing:.16em;text-align:center;direction:ltr;outline:none}
+  .card input:focus{border-color:rgba(255,255,255,.34)}
+  .card button{width:100%;margin-top:14px;padding:14px;border-radius:12px;border:0;background:#fff;color:#0b0b0d;font-family:'Venota','Noto Naskh Arabic',serif;font-size:clamp(15px,3.8vw,18px);font-weight:600;cursor:pointer}
+  .card button.hintbtn{width:auto;margin:14px auto 0;padding:8px 14px;background:none;border:0;box-shadow:none;color:rgba(255,255,255,.5);font-size:clamp(12px,3vw,15px);letter-spacing:.24em;direction:ltr;cursor:pointer;display:block}
+  .card button.hintbtn:hover{color:rgba(255,255,255,.85)}
+  .hint{display:none;margin-top:10px;font-size:clamp(13px,3.2vw,16px);color:rgba(255,255,255,.72);line-height:1.8}
+  .hint.on{display:block}
+  .err{margin-top:12px;font-size:clamp(12px,3vw,15px);color:#ff9a9a;height:18px;opacity:0;transition:opacity .25s}
+  .err.on{opacity:1}
+  .shake{animation:shake .32s}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* butterfly prompt */
+  #butterfly{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+  body.show-butterfly #butterfly{opacity:1}
+  #butterfly .tap{font-size:clamp(16px,4.2vw,22px);color:rgba(255,255,255,.92);letter-spacing:.02em;font-family:'Venota','Noto Naskh Arabic',serif;text-shadow:0 2px 12px rgba(0,0,0,.95)}
+  .bfcard{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 34px 24px;background:rgba(6,6,9,.55);border:1px solid rgba(255,255,255,.10);border-radius:22px;backdrop-filter:blur(3px);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  #bfly{width:clamp(46px,11.5vw,60px);height:auto;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 16px rgba(150,200,255,.8));animation:float 3.6s ease-in-out infinite}
+  #bfly svg{display:block;width:100%;height:auto}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+  /* letter */
+  body.letter-open .msg,body.letter-open .mark,body.letter-open #butterfly{opacity:0;transition:opacity .5s ease;pointer-events:none}
+  body.letter-open #stage .bg{filter:brightness(.58) saturate(.95);transition:filter .8s ease}
+  #letter{position:fixed;inset:0;z-index:40;background:rgba(4,4,6,.38);display:none;flex-direction:column;opacity:0;transition:opacity .9s ease}
+  body.letter-open #letter{display:flex}
+  body.letter-in #letter{opacity:1}
+  #letterBody{flex:1;overflow-y:auto;padding:9vh 8vw 22vh;-webkit-overflow-scrolling:touch}
+  #letterInner{max-width:620px;margin:0 auto;text-align:right}
+  #letterInner p{text-shadow:0 1px 3px rgba(0,0,0,.95),0 3px 20px rgba(0,0,0,.95);font-family:'Venota','Noto Naskh Arabic',serif;font-size:clamp(16px,4.1vw,21px);line-height:2.05;color:rgba(255,255,255,.92);margin-bottom:1.5em}
+  #letterInner p.name{font-size:clamp(24px,6vw,34px);font-weight:600;color:#fff;margin-bottom:1.2em;letter-spacing:.02em}
+  .w{display:inline-block;transform:scale(.9);opacity:0;transition:transform .26s ease-out,opacity .26s ease-out}
+  .w.in{transform:scale(1);opacity:1}
+  .caret{display:inline-block;width:2px;height:.95em;background:rgba(255,255,255,.8);margin-inline-start:3px;vertical-align:-1px;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){.caret{display:none}#bfly{animation:none}}
+</style>
+</head>
+<body class="">
+
+<div id="stage">
+  <video class="bg" id="vid" src="lily-540.mp4" poster="poster540.jpg" muted loop playsinline preload="auto"></video>
+  <div class="shade"></div>
+  <div class="mark">lilies</div>
+  <div class="wrap">
+    <div class="msg">
+      <div class="l1" id="t1"></div>
+      <div class="l2"><span id="t2a"></span><br><span id="t2b"></span></div>
+    </div>
+  </div>
+</div>
+
+<div id="butterfly">
+  <div class="bfcard">
+  <div class="tap">اضغطي على فراشة</div>
+  <div id="bfly" role="button" tabindex="0" aria-label="افتحي">
+    <svg viewBox="0 0 100 100" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 50 C38 26 14 18 9 33 C4 48 26 58 50 54"/>
+      <path d="M50 50 C62 26 86 18 91 33 C96 48 74 58 50 54"/>
+      <path d="M50 56 C40 66 24 74 27 84 C30 92 44 86 50 70"/>
+      <path d="M50 56 C60 66 76 74 73 84 C70 92 56 86 50 70"/>
+      <path d="M50 44 L50 74"/>
+      <path d="M50 44 C46 38 42 35 38 33"/>
+      <path d="M50 44 C54 38 58 35 62 33"/>
+    </svg>
+  </div>
+  </div>
+</div>
+
+<div id="gate">
+  <button class="click" id="openBtn">Click here</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card" id="card">
+    <h2>دخلي الباسورد</h2>
+    <p>تاريخ بصيغة DD/MM/YYYY</p>
+    <input id="pw" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" maxlength="10">
+    <button id="go">افتحي</button>
+    <button id="hintBtn" class="hintbtn">Hint</button>
+    <div class="hint" id="hint">هههههه، مفكراني مغفل؟ دبّر حالك مع حالك.</div>
+    <div class="err" id="err">مش التاريخ ده، جربي تاني</div>
+  </div>
+</div>
+
+<div id="letter">
+  <div id="letterBody"><div id="letterInner"></div></div>
+</div>
+
+<script>
+  var PASS = "22/12/2025";
+  var LETTER = ["ملك", "من ساعة ما سيبنا بعض، ممكن تكوني فكرتي إني محاولتش عشانك أو إنك مكنتيش في بالي. ده مش صح.", "إنتي مفرقتيش عن بالي يوم واحد. حتى لو مكنتش بعبر عن ده، مش معناها إني نسيتك أو إن وجودك مبقاش فارق معايا.", "في الفترة دي كلمت بنات كتير. في كل مرة كنت بحس إني مش في مكاني، وإن في حاجة ناقصة، حاجة عمري ما حسيت بيها غير معاكي. مهما اتكلمت أو حاولت أبدأ من جديد، مكنتش بحس بالانتماء ولا الراحة اللي كنت بحسها وأنا معاكي.", "يمكن عشان كده كنت مستني يوم 22 يرجع. مش لأنه يوم عادي، لأنه ذكرى سنوية لينا، وليه عندي مكانة كبيرة زي ما إنتي لسه ليكي مكانة كبيرة في قلبي.", "فكرت كمان إني أجيلك الكلية وأشوفك. بس حسيت إن ده ممكن يكون تصرف غلط، أو إني أحطك في موقف مش مريح. عشان كده فضلت أعرض عليكي إننا نخرج ونتقابل. قولتلك إني ممكن أجيلك لحد الكلية، وإنتي قولتيلي إن ده مش هينفع، وأنا احترمت كلامك. مكنتش عايز أضغط عليكي ولا أتجاوز أي حدود إنتي حطاها.", "أنا لسه بحبك يا ملك. مش بقولك كده عشان وحشتيني أو عشان الذكريات رجعت في يوم معين. بقولك كده لأني، رغم كل الوقت اللي عدى وكل الناس اللي قابلتهم، عمري ما حسيت ولا أعتقد إني هحس بنفس الانتماء اللي كنت بحسه معاكي.", "وعايز أقولك إني آسف. على كل حاجة عملتها ووجعتك، على كل مرة قصرت فيها معاكي، وعلى أي حاجة كان المفروض أعملها ومعملتهاش. عارف إن كلمة آسف مش كفاية وإن الكلام مش هيمحي حاجة حصلت، بس على الأقل كان لازم أكون صريح معاكي وأعترف بده.", "يمكن أنا فعلا كنت جبان إني أقولك كل ده في وشك. عشان كده عملت ويبسايت بسيط وأشاركك فيه الكلام اللي جوايا، بدل ما أفضل ساكت وأسيبك فاهمة إني محاولتش أو إنك مكنتيش فارقة معايا.", "مش عارف إنتي هتستقبلي الكلام ده إزاي، ولا إيه اللي ممكن تكوني حاساه دلوقتي. كل اللي عايز أوصلهولك إنك مكنتيش يوم من الأيام شخص عابر في حياتي، وإن اللي كان بينا لسه ليه قيمة كبيرة عندي."];
+  var gate = document.getElementById('gate');
+  var pw = document.getElementById('pw');
+  var err = document.getElementById('err');
+  var card = document.getElementById('card');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.getElementById('openBtn').addEventListener('click', function(){
+    document.body.classList.add('show-modal');
+    setTimeout(function(){ pw.focus(); }, 120);
+  });
+
+  pw.addEventListener('input', function(){
+    var v = pw.value.replace(/[^0-9]/g,'').slice(0,8);
+    var out = v.slice(0,2);
+    if (v.length > 2) out += '/' + v.slice(2,4);
+    if (v.length > 4) out += '/' + v.slice(4,8);
+    pw.value = out;
+    err.classList.remove('on');
+  });
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function startPage(){
+    var v = document.getElementById('vid');
+    if (v && v.play) v.play().catch(function(){});
+    document.getElementById('t1').textContent = 'متضغطيش على نفسك';
+    document.getElementById('t2a').textContent = 'دي حاجة صغيرة عملتها عشانك،';
+    document.getElementById('t2b').textContent = 'تفرّحك وتخفف عنك شوية.';
+    setTimeout(function(){ document.body.classList.add('show-butterfly'); }, 6000);
+  }
+
+  function tryOpen(){
+    if (pw.value === PASS) {
+      document.body.classList.remove('show-modal');
+      document.body.classList.add('unlocked');
+      startPage();
+    } else {
+      err.classList.add('on');
+      card.classList.add('shake');
+      setTimeout(function(){ card.classList.remove('shake'); }, 340);
+    }
+  }
+  document.getElementById('go').addEventListener('click', tryOpen);
+  pw.addEventListener('keydown', function(e){ if (e.key === 'Enter') tryOpen(); });
+
+  document.getElementById('hintBtn').addEventListener('click', function(){
+    document.getElementById('hint').classList.toggle('on');
+  });
+
+  var body = document.getElementById('letterBody');
+  var inner = document.getElementById('letterInner');
+  var letterStarted = false;
+
+  function openLetter(){
+    if (letterStarted) return;
+    letterStarted = true;
+    var v = document.getElementById('vid');
+    if (v) { try { v.pause(); } catch(e){} }
+    document.body.classList.add('letter-open');
+    requestAnimationFrame(function(){ document.body.classList.add('letter-in'); });
+    setTimeout(typeLetter, 500);
+  }
+
+  function typeLetter(){
+    if (reduce) {
+      LETTER.forEach(function(t, i){
+        var p = document.createElement('p');
+        if (i === 0) p.className = 'name';
+        p.textContent = t;
+        inner.appendChild(p);
+      });
+      return;
+    }
+
+    var pi = 0, wi = 0, ci = 0;
+    var p = null, word = null, caret = null, words = null;
+
+    function nextParagraph(){
+      p = document.createElement('p');
+      if (pi === 0) p.className = 'name';
+      inner.appendChild(p);
+      words = LETTER[pi].split(' ');
+      wi = 0;
+    }
+
+    function step(){
+      if (pi >= LETTER.length) { if (caret) caret.remove(); return; }
+      if (!p) nextParagraph();
+
+      if (wi >= words.length) {
+        if (caret) caret.remove();
+        p = null; word = null; caret = null; pi++;
+        setTimeout(step, pi === 1 ? 800 : 450);
+        return;
+      }
+
+      if (!word) {
+        word = document.createElement('span');
+        word.className = 'w in';
+        if (wi > 0) p.appendChild(document.createTextNode(' '));
+        p.appendChild(word);
+        caret = document.createElement('span');
+        caret.className = 'caret';
+        word.appendChild(caret);
+        ci = 0;
+      }
+
+      var t = words[wi];
+      if (ci < t.length) {
+        caret.insertAdjacentText('beforebegin', t.charAt(ci));
+        ci++;
+        if (body.scrollHeight - body.scrollTop - body.clientHeight < 180) {
+          body.scrollTop = body.scrollHeight;
+        }
+        setTimeout(step, 40);
+      } else {
+        caret.remove();
+        caret = null; word = null; wi++;
+        setTimeout(step, 20);
+      }
+    }
+    step();
+  }
+
+  var bf = document.getElementById('bfly');
+  bf.addEventListener('click', openLetter);
+  bf.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') openLetter(); });
+
+  if (location.search.indexOf('auto') > -1) {
+    document.body.classList.add('unlocked');
+    document.getElementById('gate').style.display = 'none';
+    startPage();
+  }
+  if (location.search.indexOf('letter') > -1) {
+    document.body.classList.add('unlocked');
+    document.getElementById('gate').style.display = 'none';
+    startPage();
+    document.body.classList.add('show-butterfly');
+    setTimeout(openLetter, 300);
+  }
+</script>
+</body>
+</html>
