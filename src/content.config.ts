@@ -64,8 +64,8 @@ export const hall = {
   /** Metres. 1 unit = 1 m. */
   width: 11,
   height: 5,
-  bay: 4.6,
-  endRun: 4,
+  bay: 3.6,
+  endRun: 3,
   columnSize: 0.45,
   skirting: 0.18,
   doorwayWidth: 1.9,
@@ -85,20 +85,20 @@ export const content = {
    * the greybox, and never ships.
    */
   photos: [
-    { id: "p01", src: "photos/p01-native.webp", srcSmall: "photos/p01-1024.webp", blur: "photos/p01-blur.webp", width: 720, height: 1280, title: "", caption: "دي صورة وأنتِ مبسوطه فيها بإنجاز أختك" },
+    { id: "p01", src: "photos/p01-native.webp", srcSmall: "photos/p01-1024.webp", blur: "photos/p01-blur.webp", width: 720, height: 1280, title: "", caption: "" },
     { id: "p02", src: "photos/p02-native.webp", srcSmall: "photos/p02-1024.webp", blur: "photos/p02-blur.webp", width: 828, height: 1108, title: "", caption: "الضحكة دي بجد حبيتها اوي اوي" },
     { id: "p03", src: "photos/p03-native.webp", srcSmall: "photos/p03-1024.webp", blur: "photos/p03-blur.webp", width: 960, height: 1280, title: "",
       caption: "فرحتك بالكليه دي بالنسبالي كانت حققت كل حاجه حلوه كنت عايزها" },
-    { id: "p04", src: "photos/p04-native.webp", srcSmall: "photos/p04-1024.webp", blur: "photos/p04-blur.webp", width: 720, height: 1280, title: "", scale: 1.12,
-      caption: "الصورة دي بحبها اوي بجد" },
-    { id: "p05", src: "photos/p05-native.webp", srcSmall: "photos/p05-1024.webp", blur: "photos/p05-blur.webp", width: 720, height: 1152, title: "", caption: "عيونك بجد مدوباني" },
-    { id: "p06", src: "photos/p06-native.webp", srcSmall: "photos/p06-1024.webp", blur: "photos/p06-blur.webp", width: 1280, height: 960, title: "", caption: "هه مقدرتش امسك نفسي" },
-    { id: "p07", src: "photos/p07-native.webp", srcSmall: "photos/p07-1024.webp", blur: "photos/p07-blur.webp", width: 960, height: 1280, title: "", caption: "" },
+    { id: "p04", src: "photos/p04-native.webp", srcSmall: "photos/p04-1024.webp", blur: "photos/p04-blur.webp", width: 720, height: 1280, title: "", 
+      caption: "دي صورة وأنتِ مبسوطه فيها بإنجاز أختك" },
+    { id: "p05", src: "photos/p05-native.webp", srcSmall: "photos/p05-1024.webp", blur: "photos/p05-blur.webp", width: 720, height: 1152, title: "", caption: "الضحكه دي بحبها اوي" },
+    { id: "p06", src: "photos/p06-native.webp", srcSmall: "photos/p06-1024.webp", blur: "photos/p06-blur.webp", width: 1280, height: 960, title: "", caption: "عيونك مدوباني" },
+    { id: "p07", src: "photos/p07-native.webp", srcSmall: "photos/p07-1024.webp", blur: "photos/p07-blur.webp", width: 960, height: 1280, title: "", caption: "هه مقدرتش امسك نفسي" },
     { id: "p08", src: "photos/p08-native.webp", srcSmall: "photos/p08-1024.webp", blur: "photos/p08-blur.webp", width: 960, height: 1280, title: "", caption: "" },
     // her as a child, a photograph of a screen: hung small, and the quality is the point
     { id: "p09", src: "photos/p09-native.webp", srcSmall: "photos/p09-1024.webp", blur: "photos/p09-blur.webp", width: 1280, height: 639, title: "",
       caption: "شكلك وانتي صغيره بجد تحفه اوي", scale: 0.62 },
-    { id: "p10", src: "photos/p10-native.webp", srcSmall: "photos/p10-1024.webp", blur: "photos/p10-blur.webp", width: 1108, height: 828, title: "", caption: "" },
+    { id: "p10", src: "photos/p10-native.webp", srcSmall: "photos/p10-1024.webp", blur: "photos/p10-blur.webp", width: 1108, height: 828, title: "", caption: "الصورة دي بحبها اوي بجد" },
     { id: "p11", src: "photos/p11-native.webp", srcSmall: "photos/p11-1024.webp", blur: "photos/p11-blur.webp", width: 1280, height: 720, title: "", caption: "" },
     { id: "p12", src: "photos/p12-native.webp", srcSmall: "photos/p12-1024.webp", blur: "photos/p12-blur.webp", width: 960, height: 1280, title: "", caption: "" },
   ] as Photo[],

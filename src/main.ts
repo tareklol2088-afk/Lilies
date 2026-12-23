@@ -22,7 +22,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.72;
+renderer.toneMappingExposure = 0.66;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 app.appendChild(renderer.domElement);
@@ -48,10 +48,10 @@ scene.add(room.group);
 hud.setProgress(58);
 
 /* -------------------------------------------------------------------- lights */
-const hemi = new THREE.HemisphereLight("#FFF3E2", "#2A1A22", 0.32);
+const hemi = new THREE.HemisphereLight("#FFF0DC", "#3A2028", 0.26);
 scene.add(hemi);
 
-const key = new THREE.DirectionalLight("#FFF1DC", 0.75);
+const key = new THREE.DirectionalLight("#FFF1DC", 0.45);
 key.position.set(3, 9, gallery.length * 0.35);
 key.target.position.set(0, 0, gallery.length * 0.35);
 key.castShadow = true;
@@ -65,9 +65,9 @@ key.shadow.bias = -0.0012;
 scene.add(key, key.target);
 
 const hallLights: THREE.PointLight[] = [];
-for (let i = 0; i < 4; i++) {
-  const z = hall.endRun + (gallery.length - hall.endRun * 2) * ((i + 0.5) / 4);
-  const light = new THREE.PointLight("#FFE9CE", 5.5, 15, 2);
+for (let i = 0; i < 5; i++) {
+  const z = hall.endRun + (gallery.length - hall.endRun * 2) * ((i + 0.5) / 5);
+  const light = new THREE.PointLight("#FFE4C2", 7.5, 14, 2);
   light.position.set(0, hall.height - 0.5, z);
   scene.add(light);
   hallLights.push(light);

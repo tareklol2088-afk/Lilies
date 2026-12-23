@@ -57,7 +57,7 @@ export function makeMarbleTexture(base: string): THREE.CanvasTexture {
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  ctx.strokeStyle = "rgba(190,170,150,0.16)";
+  ctx.strokeStyle = "rgba(196,178,158,0.10)";
   ctx.lineWidth = 1.4;
   for (let i = 0; i < 9; i++) {
     ctx.beginPath();

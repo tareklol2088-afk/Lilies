@@ -25,7 +25,7 @@ export type Gallery = {
 const GOLD = 0.07;
 const GOLD_DEPTH = 0.08;
 const MAT_MARGIN = 0.1;
-const FRAME_BOTTOM = 1.35;
+const FRAME_BOTTOM = 1.2;
 
 function box(w: number, h: number, d: number, x: number, y: number, z: number) {
   const g = new THREE.BoxGeometry(w, h, d);
@@ -187,8 +187,8 @@ export function buildGallery(devFrameCount = 8): Gallery {
     // a phone photo never becomes a three-metre tower.
     const aspect = photo ? photo.height / photo.width : 1.25;
     const scale = photo?.scale ?? 1;
-    const width = (isHero ? 2.6 : aspect >= 1 ? Math.min(1.8, 2.15 / aspect) : 1.95) * scale;
-    const height = (isHero ? 2.6 * aspect : aspect >= 1 ? 2.15 : 1.95 * aspect) * scale;
+    const width = (isHero ? 2.9 : aspect >= 1 ? Math.min(2.3, 2.55 / aspect) : 2.35) * scale;
+    const height = (isHero ? 2.9 * aspect : aspect >= 1 ? 2.55 : 2.35 * aspect) * scale;
     const z = hall.endRun + bay * hall.bay + hall.bay / 2;
 
     const fg = new THREE.Group();
